@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ghost Riders Shop</title>
+  <meta name="description" content="Loja simples com tema roxo — pronta para GitHub Pages" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#1b1033; --bg2:#0c0718; --p600:#7c3aed; --p500:#8b5cf6; --p300:#c4b5fd; --p200:#ddd6fe;
+      --w:#fff; --mut:#c7bffd; --border:#3b2a73;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,Helvetica,sans-serif;
+      color:var(--w);background:linear-gradient(to bottom,var(--bg1),var(--bg2)) fixed;}
+    .container{max-width:1120px;margin:0 auto;padding:0 16px}
+    header{position:sticky;top:0;backdrop-filter:saturate(140%) blur(8px);
+      background:rgba(27,16,51,.75);border-bottom:1px solid var(--border);z-index:40}
+    .row{display:flex;gap:12px;align-items:center}
+    .title{font-weight:800;font-size:clamp(22px,4vw,28px);letter-spacing:-.02em}
+    .hint{color:var(--mut);font-size:12px}
+    input,select,button{font:inherit}
+    .search{flex:1;position:relative}
+    .search input{width:100%;background:rgba(124,58,237,.18);border:1px solid var(--border);color:var(--w);
+      border-radius:16px;padding:10px 12px;outline:0}
+    .btn{border:0;border-radius:16px;padding:10px 14px;background:var(--p600);color:#120a24;font-weight:800;cursor:pointer}
+    .btn.secondary{background:rgba(124,58,237,.2);color:var(--w);border:1px solid var(--border)}
+    .chips{display:flex;gap:8px;overflow:auto;padding:12px 0}
+    .chip{padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(124,58,237,.15);white-space:nowrap;cursor:pointer}
+    .chip.active{background:var(--p600);color:#120a24;border-color:#b79bff}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .card{border:1px solid var(--border);border-radius:18px;overflow:hidden;background:rgba(12,7,24,.55);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+    .imgbox{aspect-ratio:4/3;overflow:hidden}
+    .imgbox img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+    .card:hover .imgbox img{transform:scale(1.05)}
+    .meta{padding:12px}
+    .price{font-weight:800;font-size:18px}
+    .badge{font-size:12px;border:1px solid var(--border);padding:4px 8px;border-radius:999px}
+    footer{border-top:1px solid var(--border);background:rgba(12,7,24,.55);margin-top:32px}
+    .drawer{position:fixed;inset:0;display:none}
+    .drawer.open{display:block}
+    .drawer .shade{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+    .panel{position:absolute;right:0;top:0;height:100%;width:min(100%,460px);background:linear-gradient(to bottom,#0b0720,#070312);border-left:1px solid var(--border);display:flex;flex-direction:column}
+    .list{padding:16px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+    .item{display:flex;gap:10px;border:1px solid var(--border);border-radius:14px;padding:10px;background:rgba(124,58,237,.12)}
+    .qty input{width:44px;text-align:center;background:#140a2a;border:1px solid var(--border);border-radius:10px;color:var(--w);padding:6px}
+    .sum{border-top:1px solid var(--border);padding:16px;background:rgba(124,58,237,.08)}
+    .muted{color:var(--mut);font-size:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="padding:12px 16px">
+      <div class="row">
+        <div class="row">
+          <div style="height:40px;width:40px;border-radius:14px;background:linear-gradient(135deg,#c4b5fd,#7c3aed);display:grid;place-items:center">
+            <svg viewBox="0 0 24 24" fill="#fff" width="22" height="22"><path d="M12 2c-2.5 2.2-4 4.7-4 7.4 0 2.4 1.5 4.2 3.6 4.2 1.1 0 2.1-.5 2.8-1.3-.1 1.8-1.5 3.5-3.4 4.5l-1.3.7 1.4.5c4 .9 8.9-1.9 8.9-7.1C20 7.7 17 4.4 12 2z"/></svg>
+          </div>
+          <div>
+            <div class="title">Ghost Riders Shop</div>
+            <div class="hint">tema roxo • GitHub Pages</div>
+          </div>
+        </div>
+        <div class="search">
+          <input id="q" placeholder="Buscar produtos…" />
+        </div>
+        <button class="btn" id="openCart">Carrinho <span id="cartCount" style="margin-left:8px;"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="chips" id="cats"></div>
+    <div class="row" style="gap:8px;justify-content:flex-end;margin-bottom:12px">
+      <label class="hint">Ordenar:</label>
+      <select id="sort" class="chip">
+        <option value="relevancia">Relevância</option>
+        <option value="destaque">Destaques</option>
+        <option value="preco-asc">Preço: menor → maior</option>
+        <option value="preco-desc">Preço: maior → menor</option>
+        <option value="alfabetica">A → Z</option>
+      </select>
+    </div>
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <footer>
+    <div class="container" style="padding:20px 16px;color:var(--mut);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap">
+      <div>© <span id="year"></span> Ghost Riders Shop. Todos os direitos reservados.</div>
+      <div class="row" style="gap:12px">
+        <a href="#" style="color:var(--p300)">Termos</a>
+        <a href="#" style="color:var(--p300)">Privacidade</a>
+        <a href="#" style="color:var(--p300)">Contato</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Drawer -->
+  <div id="drawer" class="drawer" aria-hidden="true">
+    <div class="shade"></div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)">
+        <strong>Seu carrinho</strong>
+        <button class="btn secondary" id="closeCart">Fechar</button>
+      </div>
+      <div id="cartList" class="list"></div>
+      <div class="sum">
+        <div class="row" style="justify-content:space-between"><span class="muted">Subtotal</span><strong id="sum-subtotal">R$ 0,00</strong></div>
+        <div class="row" style="justify-content:space-between"><span class="muted">Frete</span><span id="sum-frete">—</span></div>
+        <div class="row" style="justify-content:space-between"><span class="muted">Desconto</span><span id="sum-desc">—</span></div>
+        <div class="row" style="justify-content:space-between;border-top:1px solid var(--border);padding-top:8px;margin-top:8px"><strong>Total</strong><strong id="sum-total">R$ 0,00</strong></div>
+        <button class="btn" style="width:100%;margin-top:10px" onclick="alert('Checkout de demonstração — sem cobrança real')">Finalizar compra</button>
+        <div class="muted" style="margin-top:6px">Ambiente de demonstração.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const fmt = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const produtos = [
+  {id:'p1',nome:'Camiseta Ghost Riders',preco:79.9,categoria:'Vestuário',estoque:42,imagem:'https://images.unsplash.com/photo-1520975922284-8b456906c813?q=80&w=1200&auto=format&fit=crop',destaque:true},
+  {id:'p2',nome:'Moletom Roxo Premium',preco:219.9,categoria:'Vestuário',estoque:12,imagem:'https://images.unsplash.com/photo-1618354691373-d851c5c5d8fa?q=80&w=1200&auto=format&fit=crop',destaque:true},
+  {id:'p3',nome:'Boné Street Purple',preco:99.9,categoria:'Acessórios',estoque:26,imagem:'https://images.unsplash.com/photo-1548883354-88d7031c0f54?q=80&w=1200&auto=format&fit=crop'},
+  {id:'p4',nome:'Garrafa Térmica 750ml',preco:129.9,categoria:'Casa & Lifestyle',estoque:18,imagem:'https://images.unsplash.com/photo-1597976480231-3d0f2d3dcb51?q=80&w=1200&auto=format&fit=crop'},
+  {id:'p5',nome:'Adesivo Holográfico (kit)',preco:24.9,categoria:'Acessórios',estoque:100,imagem:'https://images.unsplash.com/photo-1545231027-637d2f6210f4?q=80&w=1200&auto=format&fit=crop'},
+  {id:'p6',nome:'Poster A3 – Edição Roxa',preco:39.9,categoria:'Arte & Papelaria',estoque:60,imagem:'https://images.unsplash.com/photo-1512291313935-f54a519ea43f?q=80&w=1200&auto=format&fit=crop'},
+  {id:'p7',nome:'Meia Conforto (par)',preco:29.9,categoria:'Vestuário',estoque:70,imagem:'https://images.unsplash.com/photo-1491553895911-0055eca6402d?q=80&w=1200&auto=format&fit=crop'},
+  {id:'p8',nome:'Mochila Urbana',preco:249.9,categoria:'Acessórios',estoque:9,imagem:'https://images.unsplash.com/photo-1520975921648-ead5a7cda6a9?q=80&w=1200&auto=format&fit=crop'}
+];
+
+const categorias = ['todas',...Array.from(new Set(produtos.map(p=>p.categoria)))];
+const state = {q:'',cat:'todas',sort:'relevancia',cart:JSON.parse(localStorage.getItem('cart')||'[]')};
+
+const elGrid = document.getElementById('grid');
+const elCats = document.getElementById('cats');
+const elQ = document.getElementById('q');
+const elSort = document.getElementById('sort');
+const elCount = document.getElementById('cartCount');
+const drawer = document.getElementById('drawer');
+
+document.getElementById('year').textContent = new Date().getFullYear();
+
+function saveCart(){ localStorage.setItem('cart',JSON.stringify(state.cart)); renderCartCount(); }
+function renderCartCount(){ elCount.textContent = state.cart.reduce((a,i)=>a+i.qty,0); }
+
+function addToCart(id){
+  const i = state.cart.find(x=>x.id===id);
+  if(i) i.qty = Math.min(99, i.qty+1);
+  else state.cart.push({id,qty:1});
+  saveCart(); renderCart();
+}
+
+function changeQty(id,qty){
+  const i = state.cart.find(x=>x.id===id);
+  if(!i) return;
+  i.qty = Math.max(1, Math.min(99, qty));
+  saveCart(); renderCart();
+}
+
+function removeItem(id){
+  state.cart = state.cart.filter(i=>i.id!==id);
+  saveCart(); renderCart();
+}
+
+function money(v){ return fmt.format(v); }
+
+function filtered(){
+  let list = produtos.filter(p => p.nome.toLowerCase().includes(state.q.toLowerCase()) && (state.cat==='todas' || p.categoria===state.cat));
+  if(state.sort==='preco-asc') list.sort((a,b)=>a.preco-b.preco);
+  else if(state.sort==='preco-desc') list.sort((a,b)=>b.preco-a.preco);
+  else if(state.sort==='alfabetica') list.sort((a,b)=>a.nome.localeCompare(b.nome));
+  else if(state.sort==='destaque') list.sort((a,b)=>Number(b.destaque||0)-Number(a.destaque||0));
+  return list;
+}
+
+function renderCats(){
+  elCats.innerHTML = '';
+  categorias.forEach(c=>{
+    const b = document.createElement('button');
+    b.className = 'chip'+(state.cat===c?' active':'');
+    b.textContent = c;
+    b.onclick = ()=>{ state.cat=c; renderCats(); renderGrid(); };
+    elCats.appendChild(b);
+  });
+}
+
+function renderGrid(){
+  const items = filtered();
+  elGrid.innerHTML = items.map(p=>`
+    <article class="card">
+      <div class="imgbox"><img src="${p.imagem}" alt="${p.nome}"></div>
+      <div class="meta">
+        <div style="font-weight:700">${p.nome}</div>
+        <div class="hint" style="margin:4px 0">${p.categoria}</div>
+        <div class="row" style="justify-content:space-between;margin-top:6px">
+          <div class="price">${money(p.preco)}</div>
+          <span class="badge">${p.estoque>10?'Em estoque':'Últimas unidades'}</span>
+        </div>
+        <div class="row" style="gap:8px;margin-top:10px">
+          <button class="btn" style="flex:1" onclick="addToCart('${p.id}')">Adicionar</button>
+          <button class="btn secondary" onclick="addToCart('${p.id}');openCart()">Comprar agora</button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function cartTotals(){
+  const subtotal = state.cart.reduce((acc,i)=>{
+    const p = produtos.find(pp=>pp.id===i.id);
+    return acc + (p?p.preco*i.qty:0);
+  },0);
+  const frete = subtotal>=199?0:(subtotal===0?0:19.9);
+  const desconto = subtotal>=399?40:0;
+  const total = Math.max(0, subtotal + frete - desconto);
+  return {subtotal, frete, desconto, total};
+}
+
+function renderCart(){
+  const list = document.getElementById('cartList');
+  if(state.cart.length===0){
+    list.innerHTML = '<div class="muted">Seu carrinho está vazio.</div>';
+  } else {
+    list.innerHTML = '';
+    state.cart.forEach(item=>{
+      const p = produtos.find(pp=>pp.id===item.id);
+      const div = document.createElement('div');
+      div.className='item';
+      div.innerHTML = `
+        <img src="${p.imagem}" alt="${p.nome}" style="width:80px;height:80px;object-fit:cover;border-radius:12px">
+        <div style="flex:1">
+          <div style="font-weight:700">${p.nome}</div>
+          <div class="hint">${money(p.preco)}</div>
+          <div class="row" style="gap:8px;margin-top:6px">
+            <button class="chip" onclick="changeQty('${item.id}', ${item.qty-1})">-</button>
+            <div class="qty"><input value="${item.qty}" oninput="changeQty('${item.id}', Number(this.value.replace(/\D/g,''))||1)"></div>
+            <button class="chip" onclick="changeQty('${item.id}', ${item.qty+1})">+</button>
+            <button class="chip" style="margin-left:auto" onclick="removeItem('${item.id}')">Remover</button>
+          </div>
+        </div>`;
+      list.appendChild(div);
+    });
+  }
+  const t = cartTotals();
+  document.getElementById('sum-subtotal').textContent = money(t.subtotal);
+  document.getElementById('sum-frete').textContent = t.frete===0?'Grátis':money(t.frete);
+  document.getElementById('sum-desc').textContent = t.desconto>0?'-'+money(t.desconto):'—';
+  document.getElementById('sum-total').textContent = money(t.total);
+}
+
+function openCart(){ drawer.classList.add('open'); renderCart(); }
+function closeCart(){ drawer.classList.remove('open'); }
+document.getElementById('openCart').onclick = openCart;
+document.getElementById('closeCart').onclick = closeCart;
+drawer.querySelector('.shade').onclick = closeCart;
+
+elQ.oninput = (e)=>{ state.q = e.target.value; renderGrid(); };
+elSort.onchange = (e)=>{ state.sort = e.target.value; renderGrid(); };
+
+renderCats(); renderGrid(); renderCartCount();
+</script>
+</body>
+</html>
